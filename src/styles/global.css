@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --xp-blue-top: #0058e6;
+    --xp-blue-mid: #3a93ff;
+    --xp-blue-bot: #0046c7;
+    --xp-surface: #ece9d8;
+    --xp-surface-alt: #f5f3ea;
+    --xp-border-dark: #7f9db9;
+    --xp-border-outer: #003c74;
+    --xp-green-top: #52b83c;
+    --xp-green-bot: #3c9d2a;
+    --xp-red: #d9432b;
+  }
+
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Tahoma", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #1a1a1a;
+  }
+}
+
+/* Modern Bliss-inspired wallpaper for desktop */
+.xp-bliss-bg {
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 108%, #4da629 0%, #3d8e22 42%, transparent 72%),
+    radial-gradient(ellipse 75% 38% at 15% 104%, #6ac43e 0%, #489c26 48%, transparent 75%),
+    radial-gradient(ellipse 70% 35% at 88% 102%, #5cb832 0%, #3b8920 50%, transparent 75%),
+    radial-gradient(ellipse 55% 22% at 24% 20%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 45% 16% at 74% 16%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #246fd9 0%, #4d9bf0 46%, #94cbff 78%, #d4edff 100%);
+}
+
+/* Glossy XP Royal Blue Title Bar */
+.xp-titlebar {
+  background: linear-gradient(
+    180deg,
+    #3a93ff 0%,
+    #1c72f0 14%,
+    #0058e6 52%,
+    #0046c7 88%,
+    #0054e3 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 32, 110, 0.45);
+}
+
+/* Classic XP window frame */
+.xp-window {
+  background-color: #ece9d8;
+  border: 1px solid #003c74;
+  box-shadow:
+    0 20px 50px rgba(0, 26, 77, 0.35),
+    0 4px 12px rgba(0, 26, 77, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+/* XP caption buttons */
+.xp-caption-btn {
+  background: linear-gradient(180deg, #5ba4ff 0%, #2b74e8 50%, #1a5cd1 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 2px rgba(0, 20, 80, 0.35);
+}
+.xp-caption-btn:hover {
+  filter: brightness(1.12);
+}
+.xp-caption-btn:active {
+  filter: brightness(0.92);
+}
+
+.xp-close-btn {
+  background: linear-gradient(180deg, #ef7a65 0%, #d9432b 52%, #b82d18 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 2px rgba(80, 10, 0, 0.35);
+}
+.xp-close-btn:hover {
+  filter: brightness(1.1);
+}
+.xp-close-btn:active {
+  filter: brightness(0.92);
+}
+
+/* Glossy XP Green Primary Button (Send / Start) */
+.xp-green-btn {
+  background: linear-gradient(180deg, #62c94b 0%, #52b83c 45%, #3c9d2a 55%, #328a21 100%);
+  border: 1px solid #266c19;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.16);
+}
+.xp-green-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.xp-green-btn:active:not(:disabled) {
+  background: linear-gradient(180deg, #328a21 0%, #3c9d2a 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.xp-green-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Classic XP Dialog Button (Starter Chips / Secondary Buttons) */
+.xp-dialog-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f4ec 48%, #e6e2d3 100%);
+  border: 1px solid #003c74;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #d6d0be,
+    0 1px 1px rgba(0, 0, 0, 0.06);
+}
+.xp-dialog-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #fefbf0 48%, #f2ebd4 100%);
+  border-color: #215dc6;
+  box-shadow:
+    inset 0 0 0 1px #f8c668,
+    0 1px 2px rgba(0, 60, 116, 0.12);
+}
+.xp-dialog-btn:active {
+  background: linear-gradient(180deg, #e5e1d2 0%, #f1eee4 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* XP Taskbar */
+.xp-taskbar {
+  background: linear-gradient(
+    180deg,
+    #3168d5 0%,
+    #4993e6 8%,
+    #245edc 18%,
+    #1f54ce 85%,
+    #1941a5 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.xp-start-btn {
+  background: linear-gradient(180deg, #6bd054 0%, #4eb339 45%, #379624 55%, #2f851e 100%);
+  border-right: 1px solid #1f5c14;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    2px 0 6px rgba(0, 20, 70, 0.3);
+}
+.xp-start-btn:hover {
+  filter: brightness(1.07);
+}
+.xp-start-btn:active {
+  filter: brightness(0.95);
+}
+
+.xp-taskbar-tab {
+  background: linear-gradient(180deg, #2758ba 0%, #1d49a6 100%);
+  border: 1px solid rgba(10, 30, 85, 0.55);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 15, 60, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.xp-tray {
+  background: linear-gradient(180deg, #1994e6 0%, #1278cc 50%, #0e66b3 100%);
+  border-left: 1px solid #0b498c;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Inset bevel for chat viewport and inputs */
+.xp-inset {
+  border: 1px solid #7f9db9;
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.08),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Status bar cells */
+.xp-statusbar-cell {
+  border-top: 1px solid #aca899;
+  border-left: 1px solid #aca899;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+/* Custom subtle scrollbars */
+.xp-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.xp-scroll::-webkit-scrollbar-track {
+  background: #f2f0e6;
+}
+.xp-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #d7e4fb 0%, #b9d1f6 50%, #a5c3f2 100%);
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+}
+.xp-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #c7dbfb 0%, #a3c2f5 50%, #8fb4f0 100%);
+}

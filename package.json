@@ -1,0 +1,19 @@
+{
+  "name": "hazmigpt",
+  "version": "1.0.0",
+  "description": "HazmiGPT — made for fun",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^8.2.15",
+    "@netlify/blobs": "^11.1.15",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

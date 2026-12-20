@@ -1,0 +1,800 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const starterPrompts = [
+  "Explain quantum physics like I'm 5",
+  'What should I eat for dinner tonight?',
+  'Write me a polite excuse to skip a meeting',
+];
+---
+
+<Layout>
+  <!-- Outer Shell: Full-screen 100dvh on mobile, centered Bliss desktop + taskbar on >= 768px -->
+  <div
+    id="desktop-shell"
+    class="relative flex h-[100dvh] w-full flex-col overflow-hidden md:items-center md:justify-center md:px-4 md:pb-12 md:pt-4"
+  >
+    <!-- Main XP Window -->
+    <main
+      id="xp-window"
+      class="flex h-[calc(100dvh-40px)] w-full flex-col overflow-hidden bg-[#ECE9D8] transition-all duration-200 md:xp-window md:h-[85vh] md:max-h-[820px] md:max-w-3xl md:rounded-t-lg md:rounded-b-[4px]"
+    >
+      <!-- Glossy XP Title Bar -->
+      <header
+        class="xp-titlebar flex shrink-0 select-none items-center justify-between gap-2 px-3 py-2 text-white md:rounded-t-[7px] md:px-3 md:py-1.5"
+      >
+        <div class="flex min-w-0 items-center gap-2">
+          <!-- App Icon -->
+          <span
+            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] bg-white/95 shadow-sm"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5">
+              <path
+                d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"
+                fill="#0058E6"
+              />
+              <circle cx="8.5" cy="11" r="1.4" fill="#FFFFFF" />
+              <circle cx="12" cy="11" r="1.4" fill="#8BF076" />
+              <circle cx="15.5" cy="11" r="1.4" fill="#FFD166" />
+            </svg>
+          </span>
+          <h1
+            class="truncate text-[14px] font-bold tracking-tight drop-shadow-[0_1px_1px_rgba(0,25,80,0.75)] md:text-[13.5px]"
+          >
+            HazmiGPT.exe
+          </h1>
+          <span
+            class="hidden rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-50 sm:inline-block"
+          >
+            v2.0 XP
+          </span>
+        </div>
+
+        <!-- Window Controls -->
+        <div class="flex shrink-0 items-center gap-1.5">
+          <!-- New Session button -->
+          <button
+            id="new-chat-btn"
+            type="button"
+            title="Start a new chat session"
+            class="xp-caption-btn flex h-6 items-center gap-1 rounded-[3px] px-2 text-[11px] font-semibold text-white"
+          >
+            <span>New</span>
+          </button>
+
+          <!-- Desktop Minimize / Maximize / Close -->
+          <button
+            id="btn-minimize"
+            type="button"
+            title="Minimize"
+            aria-label="Minimize window"
+            class="xp-caption-btn hidden h-[22px] w-[22px] items-center justify-center rounded-[3px] text-white md:flex"
+          >
+            <span class="mt-2 block h-[2px] w-2.5 bg-white"></span>
+          </button>
+          <button
+            id="btn-maximize"
+            type="button"
+            title="Maximize / Restore"
+            aria-label="Maximize or restore window"
+            class="xp-caption-btn hidden h-[22px] w-[22px] items-center justify-center rounded-[3px] text-white md:flex"
+          >
+            <span class="block h-2.5 w-2.5 border-2 border-t-[3px] border-white"></span>
+          </button>
+          <button
+            id="btn-close"
+            type="button"
+            title="Close"
+            aria-label="Close window"
+            class="xp-close-btn hidden h-[22px] w-[22px] items-center justify-center rounded-[3px] text-[13px] font-bold leading-none text-white md:flex"
+          >
+            &times;
+          </button>
+        </div>
+      </header>
+
+      <!-- Subtle XP Menu / Info Strip -->
+      <div
+        class="flex shrink-0 items-center justify-between border-b border-[#D6D2C2] bg-[#ECE9D8] px-3 py-1 text-[11.5px] text-[#333333]"
+      >
+        <div class="flex items-center gap-3">
+          <span class="font-medium text-[#003C74]">Model:</span>
+          <span class="rounded border border-[#C6C1AE] bg-[#F8F7F2] px-1.5 py-0.5 text-[11px] font-medium text-[#222]">
+            Hazmi-4o-Human (Live)
+          </span>
+        </div>
+        <span id="session-badge" class="text-[11px] text-[#555555]">
+          Session #------
+        </span>
+      </div>
+
+      <!-- Chat Viewport -->
+      <div class="flex min-h-0 flex-1 flex-col p-2 md:p-3">
+        <div
+          id="chat-viewport"
+          class="xp-inset xp-scroll flex-1 overflow-y-auto rounded-[2px] bg-white px-3 py-4 md:px-5 md:py-5"
+          role="log"
+          aria-live="polite"
+        >
+          <!-- Welcome Screen (shown when no messages) -->
+          <div
+            id="welcome-screen"
+            class="mx-auto flex max-w-lg flex-col items-center justify-center py-4 text-center md:py-8"
+          >
+            <div
+              class="mb-3 flex h-14 w-14 items-center justify-center rounded-xl border border-[#7F9DB9] bg-gradient-to-b from-[#EAF3FF] to-[#D2E4FC] shadow-sm"
+            >
+              <svg viewBox="0 0 36 36" class="h-9 w-9">
+                <rect
+                  x="4"
+                  y="6"
+                  width="28"
+                  height="20"
+                  rx="4"
+                  fill="#0058E6"
+                />
+                <path d="M12 26l-4 5v-5z" fill="#0058E6" />
+                <circle cx="13" cy="16" r="2.2" fill="#FFFFFF" />
+                <circle cx="18" cy="16" r="2.2" fill="#7BF169" />
+                <circle cx="23" cy="16" r="2.2" fill="#FFD166" />
+              </svg>
+            </div>
+
+            <h2 class="text-lg font-bold text-[#003C74] md:text-xl">
+              Welcome to HazmiGPT
+            </h2>
+            <p class="mt-1.5 max-w-md text-[13px] leading-relaxed text-[#4B4B4B]">
+              Ask me literally anything. Mai tanya
+            </p>
+
+            <!-- Starter Prompt Chips -->
+            <div class="mt-5 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+              {
+                starterPrompts.map((prompt) => (
+                  <button
+                    type="button"
+                    data-starter-prompt={prompt}
+                    class="xp-dialog-btn cursor-pointer rounded-[4px] px-3 py-2.5 text-left text-[12.5px] leading-snug text-[#1F2937] transition-all"
+                  >
+                    {prompt}
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Messages Container -->
+          <div id="messages-list" class="hidden flex-col gap-3.5"></div>
+
+          <!-- Typing / Thinking Bubble -->
+          <div id="thinking-indicator" class="mt-3.5 hidden items-start gap-2.5">
+            <div
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#7F9DB9] bg-gradient-to-b from-[#EAF3FF] to-[#CFE1FB] text-[11px] font-bold text-[#0046C7]"
+            >
+              HG
+            </div>
+            <div
+              class="rounded-md border border-[#D8D4C5] bg-[#F8F7F2] px-3.5 py-2.5 text-[13px] text-[#4A4A4A] shadow-xs"
+            >
+              <div class="flex items-center gap-2">
+                <span class="inline-flex gap-1" aria-hidden="true">
+                  <span
+                    class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0058E6] [animation-delay:-0.3s]"
+                  ></span>
+                  <span
+                    class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0058E6] [animation-delay:-0.15s]"
+                  ></span>
+                  <span
+                    class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0058E6]"
+                  ></span>
+                </span>
+                <span id="thinking-bubble-text" class="text-[12.5px] italic text-[#555]">
+                  HazmiGPT is thinking...
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Composer Area (anchored to bottom, thumb-friendly on mobile) -->
+      <form
+        id="chat-form"
+        class="shrink-0 border-t border-[#D6D2C2] bg-[#ECE9D8] px-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2 md:px-3 md:pb-2.5"
+      >
+        <div class="flex items-end gap-2">
+          <label for="message-input" class="sr-only">Message HazmiGPT</label>
+          <textarea
+            id="message-input"
+            rows="1"
+            maxlength="2000"
+            placeholder="Ask HazmiGPT anything..."
+            class="xp-inset max-h-28 min-h-[42px] flex-1 resize-none rounded-[3px] bg-white px-3 py-2.5 text-[14px] leading-snug text-[#111] placeholder:text-[#7A7A7A] focus:border-[#0058E6] focus:outline-none md:min-h-[38px] md:py-2 md:text-[13.5px]"
+          ></textarea>
+          <button
+            id="send-btn"
+            type="submit"
+            class="xp-green-btn flex h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-4 text-[13.5px] font-bold text-white drop-shadow-[0_1px_1px_rgba(0,40,0,0.45)] md:h-[38px] md:px-5"
+          >
+            <span>Send</span>
+            <svg
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              class="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path
+                d="M3.105 3.289a.75.75 0 0 1 .814-.14l13 6a.75.75 0 0 1 0 1.362l-13 6a.75.75 0 0 1-1.032-.863L4.54 10.5H10a.75.75 0 0 0 0-1.5H4.54L2.887 3.852a.75.75 0 0 1 .218-.563Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- XP Window Bottom Status Bar -->
+      <footer
+        class="flex shrink-0 items-center justify-between gap-2 border-t border-[#D6D2C2] bg-[#ECE9D8] px-2 py-1 text-[11px] text-[#333333] md:rounded-b-[3px]"
+      >
+        <div
+          class="xp-statusbar-cell flex min-w-0 flex-1 items-center gap-1.5 bg-[#ECE9D8] px-2 py-0.5"
+        >
+          <span
+            id="status-dot"
+            class="h-2 w-2 shrink-0 rounded-full bg-[#3C9D2A] shadow-[0_0_4px_#52B83C]"
+          ></span>
+          <span id="status-text" class="truncate">Status: Online (probably)</span>
+        </div>
+        <div
+          class="xp-statusbar-cell hidden shrink-0 bg-[#ECE9D8] px-2 py-0.5 text-[#555555] sm:block"
+        >
+          AFK Fallback: 45s
+        </div>
+      </footer>
+    </main>
+
+    <!-- Desktop Minimized Notice (only visible if user minimizes on desktop) -->
+    <div
+      id="minimized-hint"
+      class="hidden select-none rounded-md border border-white/40 bg-black/25 px-4 py-2 text-xs text-white backdrop-blur-xs"
+    >
+      HazmiGPT.exe is minimized. Click the taskbar tab below to restore it.
+    </div>
+
+    <!-- About HazmiGPT Popup (triggered by Desktop Start button or Mobile ? button) -->
+    <div
+      id="about-modal"
+      class="fixed inset-0 z-50 hidden items-end justify-start bg-black/30 p-3 md:items-end md:bg-transparent md:p-0 md:pb-11 md:pl-2"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-title"
+    >
+      <div
+        class="xp-window w-full max-w-sm overflow-hidden rounded-t-lg rounded-b-[4px] md:w-80"
+      >
+        <div class="xp-titlebar flex items-center justify-between px-3 py-1.5 text-white">
+          <span id="about-title" class="text-[13px] font-bold">
+            About HazmiGPT.exe
+          </span>
+          <button
+            id="close-about-btn"
+            type="button"
+            aria-label="Close About dialog"
+            class="xp-close-btn flex h-5 w-5 items-center justify-center rounded-[3px] text-xs font-bold text-white"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="space-y-3 bg-[#ECE9D8] p-4 text-[12.5px] leading-relaxed text-[#222]">
+          <div class="flex items-start gap-3">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#7F9DB9] bg-white text-sm font-bold text-[#0058E6]"
+            >
+              HG
+            </div>
+            <div>
+              <p class="font-bold text-[#003C74]">HazmiGPT</p>
+              <p class="text-[11.5px] text-[#555]">make for fun</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button
+              id="about-ok-btn"
+              type="button"
+              class="xp-dialog-btn cursor-pointer rounded-[3px] px-4 py-1 text-[12px] font-semibold text-[#111]"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classic XP Desktop Taskbar (hidden on mobile < 768px) -->
+    <nav
+      aria-label="Desktop Taskbar"
+      class="xp-taskbar fixed inset-x-0 bottom-0 z-40 hidden h-10 select-none items-center justify-between md:flex"
+    >
+      <div class="flex h-full items-center gap-2">
+        <!-- Glossy Green Start Button -->
+        <button
+          id="start-btn"
+          type="button"
+          class="xp-start-btn flex h-full cursor-pointer items-center gap-2 rounded-r-[12px] pl-3.5 pr-5 text-[14px] font-bold italic tracking-wide text-white drop-shadow-[0_1px_1px_rgba(0,40,0,0.65)]"
+        >
+          <span class="grid grid-cols-2 gap-[2px]" aria-hidden="true">
+            <span class="h-1.5 w-1.5 rounded-[1px] bg-[#FF5A36]"></span>
+            <span class="h-1.5 w-1.5 rounded-[1px] bg-[#7ED321]"></span>
+            <span class="h-1.5 w-1.5 rounded-[1px] bg-[#38A1F3]"></span>
+            <span class="h-1.5 w-1.5 rounded-[1px] bg-[#FFD026]"></span>
+          </span>
+          <span>start</span>
+        </button>
+
+        <!-- Active Window Tab -->
+        <button
+          id="taskbar-tab"
+          type="button"
+          class="xp-taskbar-tab flex h-7 max-w-[180px] cursor-pointer items-center gap-2 rounded-[3px] px-3 text-[12px] font-semibold text-white"
+        >
+          <span class="h-2.5 w-2.5 rounded-[2px] bg-[#7BF169]"></span>
+          <span class="truncate">HazmiGPT.exe</span>
+        </button>
+      </div>
+
+      <!-- System Tray & Live Clock -->
+      <div class="xp-tray flex h-full items-center gap-2.5 px-3.5 text-[12px] font-medium text-white">
+        <span
+          class="h-2 w-2 rounded-full bg-[#7BF169] shadow-[0_0_4px_#7BF169]"
+          title="Connected"
+        ></span>
+        <time id="xp-clock" class="tabular-nums">--:--</time>
+      </div>
+    </nav>
+
+    <!-- Mobile Bottom Taskbar -->
+    <nav
+      aria-label="Mobile Taskbar"
+      class="xp-taskbar fixed inset-x-0 bottom-0 z-40 flex h-10 items-center md:hidden"
+    >
+      <button
+        id="mobile-start-btn"
+        type="button"
+        class="xp-start-btn flex h-full cursor-pointer items-center gap-2 rounded-r-[12px] pl-3.5 pr-5 text-[14px] font-bold italic tracking-wide text-white"
+      >
+        <span class="grid grid-cols-2 gap-[2px]" aria-hidden="true">
+          <span class="h-1.5 w-1.5 rounded-[1px] bg-[#FF5A36]"></span>
+          <span class="h-1.5 w-1.5 rounded-[1px] bg-[#7ED321]"></span>
+          <span class="h-1.5 w-1.5 rounded-[1px] bg-[#38A1F3]"></span>
+          <span class="h-1.5 w-1.5 rounded-[1px] bg-[#FFD026]"></span>
+        </span>
+        <span>start</span>
+      </button>
+    </nav>
+  </div>
+</Layout>
+
+<script>
+  interface ChatMessage {
+    id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    createdAt: number;
+    source?: 'human' | 'quick-reply' | 'fallback-ai' | 'fallback-afk';
+  }
+
+  interface PollResponse {
+    sessionId: string;
+    messages: ChatMessage[];
+    pending: boolean;
+    pendingSince: number | null;
+  }
+
+  const STORAGE_KEY = 'hazmigpt_session_id';
+  const POLL_INTERVAL_MS = 2500;
+
+  const THINKING_PHRASES = [
+    'HazmiGPT is thinking...',
+    "Connecting to Hazmi's brain...",
+    'Routing prompt to neural core...',
+    'Waiting for Hazmi to look at his phone...',
+    'Synthesizing response...',
+  ];
+
+  // DOM references
+  const xpWindow = document.getElementById('xp-window') as HTMLElement;
+  const minimizedHint = document.getElementById('minimized-hint') as HTMLElement;
+  const chatViewport = document.getElementById('chat-viewport') as HTMLElement;
+  const welcomeScreen = document.getElementById('welcome-screen') as HTMLElement;
+  const messagesList = document.getElementById('messages-list') as HTMLElement;
+  const thinkingIndicator = document.getElementById('thinking-indicator') as HTMLElement;
+  const thinkingBubbleText = document.getElementById('thinking-bubble-text') as HTMLElement;
+  const chatForm = document.getElementById('chat-form') as HTMLFormElement;
+  const messageInput = document.getElementById('message-input') as HTMLTextAreaElement;
+  const sendBtn = document.getElementById('send-btn') as HTMLButtonElement;
+  const statusDot = document.getElementById('status-dot') as HTMLElement;
+  const statusText = document.getElementById('status-text') as HTMLElement;
+  const sessionBadge = document.getElementById('session-badge') as HTMLElement;
+  const startBtn = document.getElementById('start-btn') as HTMLButtonElement | null;
+  const mobileStartBtn = document.getElementById('mobile-start-btn') as HTMLButtonElement | null;
+  const aboutModal = document.getElementById('about-modal') as HTMLElement;
+  const closeAboutBtn = document.getElementById('close-about-btn') as HTMLButtonElement;
+  const aboutOkBtn = document.getElementById('about-ok-btn') as HTMLButtonElement;
+  const newChatBtn = document.getElementById('new-chat-btn') as HTMLButtonElement;
+  const btnMinimize = document.getElementById('btn-minimize') as HTMLButtonElement | null;
+  const btnMaximize = document.getElementById('btn-maximize') as HTMLButtonElement | null;
+  const btnClose = document.getElementById('btn-close') as HTMLButtonElement | null;
+  const taskbarTab = document.getElementById('taskbar-tab') as HTMLButtonElement | null;
+  const xpClock = document.getElementById('xp-clock') as HTMLElement | null;
+
+  // State
+  let sessionId = getOrCreateSessionId();
+  let messages: ChatMessage[] = [];
+  let isPending = false;
+  let isSending = false;
+  let isMaximized = false;
+  let pollTimer: number | null = null;
+  let phraseTimer: number | null = null;
+  let phraseIndex = 0;
+
+  function generateSessionId(): string {
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function getOrCreateSessionId(): string {
+    try {
+      const existing = localStorage.getItem(STORAGE_KEY);
+      if (existing && /^[a-zA-Z0-9_-]{4,48}$/.test(existing)) {
+        return existing;
+      }
+      const created = generateSessionId();
+      localStorage.setItem(STORAGE_KEY, created);
+      return created;
+    } catch {
+      return generateSessionId();
+    }
+  }
+
+  function updateSessionBadge() {
+    sessionBadge.textContent = `Session #${sessionId.slice(0, 6)}`;
+  }
+
+  function formatTime(ts: number): string {
+    return new Date(ts).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function scrollToBottom(smooth = false) {
+    chatViewport.scrollTo({
+      top: chatViewport.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto',
+    });
+  }
+
+  function setStatus(pending: boolean, customText?: string) {
+    isPending = pending;
+
+    if (pending) {
+      thinkingIndicator.classList.remove('hidden');
+      thinkingIndicator.classList.add('flex');
+      statusDot.className =
+        'h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#F59E0B] shadow-[0_0_5px_#F59E0B]';
+      const phrase = customText ?? THINKING_PHRASES[phraseIndex % THINKING_PHRASES.length];
+      statusText.textContent = phrase;
+      thinkingBubbleText.textContent = phrase;
+
+      if (!phraseTimer) {
+        phraseTimer = window.setInterval(() => {
+          phraseIndex = (phraseIndex + 1) % THINKING_PHRASES.length;
+          const nextPhrase = THINKING_PHRASES[phraseIndex];
+          statusText.textContent = nextPhrase;
+          thinkingBubbleText.textContent = nextPhrase;
+        }, 4000);
+      }
+    } else {
+      thinkingIndicator.classList.add('hidden');
+      thinkingIndicator.classList.remove('flex');
+      statusDot.className =
+        'h-2 w-2 shrink-0 rounded-full bg-[#3C9D2A] shadow-[0_0_4px_#52B83C]';
+      statusText.textContent = customText ?? 'Status: Online (probably)';
+
+      if (phraseTimer) {
+        clearInterval(phraseTimer);
+        phraseTimer = null;
+      }
+      phraseIndex = 0;
+    }
+
+    sendBtn.disabled = isSending;
+  }
+
+  function renderMessages() {
+    if (messages.length === 0) {
+      welcomeScreen.classList.remove('hidden');
+      messagesList.classList.add('hidden');
+      messagesList.classList.remove('flex');
+      messagesList.innerHTML = '';
+      return;
+    }
+
+    welcomeScreen.classList.add('hidden');
+    messagesList.classList.remove('hidden');
+    messagesList.classList.add('flex');
+
+    messagesList.innerHTML = messages
+      .map((msg) => {
+        const isUser = msg.role === 'user';
+        const safeContent = escapeHtml(msg.content).replace(/\n/g, '<br>');
+        const timeStr = formatTime(msg.createdAt);
+
+        if (isUser) {
+          return `
+            <div class="flex flex-col items-end">
+              <div class="max-w-[85%] rounded-lg rounded-br-[2px] border border-[#9EC0F2] bg-[#E8F1FD] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#102A4C] shadow-xs md:max-w-[78%]">
+                <div class="break-words">${safeContent}</div>
+              </div>
+              <span class="mt-1 px-1 text-[10.5px] text-[#777]">You &middot; ${timeStr}</span>
+            </div>
+          `;
+        }
+
+        const sourceBadge =
+          msg.source === 'fallback-afk' || msg.source === 'fallback-ai'
+            ? '<span class="ml-1 rounded bg-[#ECE9D8] px-1 py-[1px] text-[9.5px] font-medium text-[#666]">AFK</span>'
+            : '';
+
+        return `
+          <div class="flex items-start gap-2.5">
+            <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#7F9DB9] bg-gradient-to-b from-[#EAF3FF] to-[#CFE1FB] text-[11px] font-bold text-[#0046C7]">
+              HG
+            </div>
+            <div class="flex max-w-[85%] flex-col items-start md:max-w-[78%]">
+              <div class="rounded-lg rounded-tl-[2px] border border-[#D8D4C5] bg-[#F8F7F2] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#1F1F1F] shadow-xs">
+                <div class="break-words">${safeContent}</div>
+              </div>
+              <span class="mt-1 flex items-center px-1 text-[10.5px] text-[#777]">
+                HazmiGPT &middot; ${timeStr}${sourceBadge}
+              </span>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    scrollToBottom(true);
+  }
+
+  function startPolling() {
+    if (pollTimer !== null) return;
+    pollTimer = window.setInterval(pollSession, POLL_INTERVAL_MS);
+  }
+
+  function stopPolling() {
+    if (pollTimer !== null) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  async function pollSession() {
+    try {
+      const res = await fetch(
+        `/api/poll?sessionId=${encodeURIComponent(sessionId)}`,
+        { cache: 'no-store' }
+      );
+      if (!res.ok) return;
+
+      const data = (await res.json()) as PollResponse;
+      const prevCount = messages.length;
+      messages = data.messages ?? [];
+
+      if (messages.length !== prevCount) {
+        renderMessages();
+      }
+
+      if (data.pending) {
+        if (!isPending) setStatus(true);
+        startPolling();
+      } else {
+        setStatus(false);
+        stopPolling();
+      }
+    } catch {
+      // Keep polling silently on transient network blips
+    }
+  }
+
+  async function sendMessage(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || isSending) return;
+
+    isSending = true;
+    messageInput.value = '';
+    autoResizeTextarea();
+
+    // Optimistic UI update
+    const optimisticMsg: ChatMessage = {
+      id: `local-${Date.now()}`,
+      role: 'user',
+      content: trimmed,
+      createdAt: Date.now(),
+    };
+    messages = [...messages, optimisticMsg];
+    renderMessages();
+    setStatus(true, 'HazmiGPT is thinking...');
+    scrollToBottom(true);
+
+    try {
+      const res = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, message: trimmed }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = (await res.json()) as PollResponse;
+      messages = data.messages ?? messages;
+      renderMessages();
+
+      if (data.pending) {
+        setStatus(true);
+        startPolling();
+      } else {
+        setStatus(false);
+      }
+    } catch {
+      setStatus(false, 'Status: Failed to send — try again');
+    } finally {
+      isSending = false;
+      sendBtn.disabled = false;
+    }
+  }
+
+  function autoResizeTextarea() {
+    messageInput.style.height = 'auto';
+    messageInput.style.height = `${Math.min(messageInput.scrollHeight, 112)}px`;
+  }
+
+  // Event listeners
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendMessage(messageInput.value);
+  });
+
+  messageInput.addEventListener('input', autoResizeTextarea);
+
+  messageInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage(messageInput.value);
+    }
+  });
+
+  // Starter prompt chips
+  document.querySelectorAll<HTMLButtonElement>('[data-starter-prompt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prompt = btn.dataset.starterPrompt;
+      if (prompt) sendMessage(prompt);
+    });
+  });
+
+  // New chat session
+  newChatBtn.addEventListener('click', () => {
+    stopPolling();
+    sessionId = generateSessionId();
+    try {
+      localStorage.setItem(STORAGE_KEY, sessionId);
+    } catch {
+      // ignore storage errors
+    }
+    messages = [];
+    updateSessionBadge();
+    setStatus(false);
+    renderMessages();
+    messageInput.focus();
+  });
+
+  // About popup
+  function openAbout() {
+    aboutModal.classList.remove('hidden');
+    aboutModal.classList.add('flex');
+  }
+  function closeAbout() {
+    aboutModal.classList.add('hidden');
+    aboutModal.classList.remove('flex');
+  }
+
+  startBtn?.addEventListener('click', () => {
+    if (aboutModal.classList.contains('hidden')) {
+      openAbout();
+    } else {
+      closeAbout();
+    }
+  });
+  mobileStartBtn?.addEventListener('click', () => {
+    if (aboutModal.classList.contains('hidden')) {
+      openAbout();
+    } else {
+      closeAbout();
+    }
+  });
+  closeAboutBtn.addEventListener('click', closeAbout);
+  aboutOkBtn.addEventListener('click', closeAbout);
+  aboutModal.addEventListener('click', (e) => {
+    if (e.target === aboutModal) closeAbout();
+  });
+
+  // Desktop XP window controls
+  btnMinimize?.addEventListener('click', () => {
+    xpWindow.classList.add('md:hidden');
+    minimizedHint.classList.remove('hidden');
+    minimizedHint.classList.add('md:block');
+  });
+
+  taskbarTab?.addEventListener('click', () => {
+    if (xpWindow.classList.contains('md:hidden')) {
+      xpWindow.classList.remove('md:hidden');
+      minimizedHint.classList.add('hidden');
+      minimizedHint.classList.remove('md:block');
+    } else {
+      xpWindow.classList.add('md:hidden');
+      minimizedHint.classList.remove('hidden');
+      minimizedHint.classList.add('md:block');
+    }
+  });
+
+  btnMaximize?.addEventListener('click', () => {
+    isMaximized = !isMaximized;
+    if (isMaximized) {
+      xpWindow.classList.remove('md:max-w-3xl', 'md:h-[85vh]', 'md:max-h-[820px]');
+      xpWindow.classList.add('md:max-w-none', 'md:h-full', 'md:max-h-none');
+    } else {
+      xpWindow.classList.add('md:max-w-3xl', 'md:h-[85vh]', 'md:max-h-[820px]');
+      xpWindow.classList.remove('md:max-w-none', 'md:h-full', 'md:max-h-none');
+    }
+  });
+
+  btnClose?.addEventListener('click', () => {
+    xpWindow.classList.add('md:hidden');
+    minimizedHint.classList.remove('hidden');
+    minimizedHint.classList.add('md:block');
+  });
+
+  // Live local clock in XP taskbar
+  function updateClock() {
+    if (!xpClock) return;
+    xpClock.textContent = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+  updateClock();
+  window.setInterval(updateClock, 15_000);
+
+  // Keep latest message visible when mobile keyboard resizes viewport
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (messages.length > 0) scrollToBottom(false);
+    });
+  }
+
+  // Initial boot
+  updateSessionBadge();
+  pollSession();
+</script>

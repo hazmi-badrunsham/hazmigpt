@@ -1,0 +1,31 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'HazmiGPT.exe',
+  description = 'HazmiGPT — made for fun.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+    />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0058E6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body class="overflow-hidden bg-[#ECE9D8] md:xp-bliss-bg selection:bg-[#316AC5] selection:text-white">
+    <slot />
+  </body>
+</html>
