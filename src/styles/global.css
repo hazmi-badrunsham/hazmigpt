@@ -19,6 +19,8 @@
     height: 100%;
     margin: 0;
     padding: 0;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
     font-family: "Tahoma", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     color: #1a1a1a;

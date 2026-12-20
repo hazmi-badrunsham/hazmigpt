@@ -210,7 +210,7 @@ const starterPrompts = [
             rows="1"
             maxlength="2000"
             placeholder="Ask HazmiGPT anything..."
-            class="xp-inset max-h-28 min-h-[42px] flex-1 resize-none rounded-[3px] bg-white px-3 py-2.5 text-[14px] leading-snug text-[#111] placeholder:text-[#7A7A7A] focus:border-[#0058E6] focus:outline-none md:min-h-[38px] md:py-2 md:text-[13.5px]"
+            class="xp-inset max-h-28 min-h-[42px] flex-1 resize-none rounded-[3px] bg-white px-3 py-2 text-[16px] leading-snug text-[#111] placeholder:text-[#7A7A7A] focus:border-[#0058E6] focus:outline-none md:min-h-[38px] md:text-[13.5px]"
           ></textarea>
           <button
             id="send-btn"
@@ -788,7 +788,9 @@ const starterPrompts = [
     updateSessionBadge();
     setStatus(false);
     renderMessages();
-    messageInput.focus();
+    if (window.innerWidth >= 768) {
+      messageInput.focus();
+    }
   });
 
   // About popup
@@ -901,7 +903,9 @@ const starterPrompts = [
     } catch {
       // ignore storage errors
     }
-    messageInput.focus();
+    if (window.innerWidth >= 768) {
+      messageInput.focus();
+    }
   }
 
   privacyAcceptBtn?.addEventListener('click', dismissPrivacyNotice);
